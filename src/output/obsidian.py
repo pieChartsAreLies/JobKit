@@ -49,5 +49,14 @@ def setup_obsidian_vault(vault_path: Path, output_dir: Path):
         except OSError:
             shutil.copytree(cl_source, cl_link, dirs_exist_ok=True)
 
-    console.print(f"[green]Obsidian vault created at {vault_path}[/green]")
-    console.print("Open this folder in Obsidian to get started.")
+    console.print(f"[bold green]Obsidian vault created![/bold green]")
+    console.print(f"\n[bold]To open it:[/bold]")
+    console.print(f"  1. Open Obsidian")
+    console.print(f"  2. Click 'Open folder as vault'")
+    console.print(f"  3. Select: [cyan]~/jobkit-data/obsidian-vault/[/cyan]")
+    console.print(f"\n[bold]What you'll get:[/bold]")
+    console.print(f"  Dashboard.md        — live table of all scored roles, sorted by score")
+    console.print(f"  Companies/          — one note per role (linked from your scan results)")
+    console.print(f"  Resumes/            — generated resumes land here automatically")
+    console.print(f"  Cover Letters/      — same for cover letters")
+    console.print(f"\n[dim]Requires the Dataview community plugin for the dashboard tables.[/dim]")
