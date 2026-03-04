@@ -155,5 +155,17 @@ def reset():
             shutil.rmtree(cfg.profile_dir)
         console.print("Profile reset. Run 'jobkit setup' to start over.", style="green")
 
+@app.command()
+def obsidian_setup(
+    vault_path: Path = typer.Option(None, help="Path where the Obsidian vault will be created"),
+):
+    """Create an Obsidian vault linked to jobkit output."""
+    from src.output.obsidian import setup_obsidian_vault
+
+    cfg = get_config()
+    if vault_path is None:
+        vault_path = cfg.data_dir / "obsidian-vault"
+    setup_obsidian_vault(vault_path, cfg.output_dir)
+
 if __name__ == "__main__":
     app()
