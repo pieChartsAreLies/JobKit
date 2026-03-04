@@ -31,7 +31,29 @@ def run():
 
     from src.pipeline.runner import run_pipeline
     scored_count = run_pipeline(cfg)
-    console.print(f"\nDone! {scored_count} company notes written to {cfg.companies_dir}", style="bold green")
+
+    console.print(f"\n[bold green]Done! {scored_count} company notes scored and saved.[/bold green]")
+    console.print(f"\n[bold]Your results:[/bold]")
+    console.print(f"  ~/jobkit-data/output/companies/    [dim]# scored job notes[/dim]")
+
+    # Show top scores
+    from src.pipeline.dedup import JobDB
+    with JobDB(cfg.db_dir / "jobkit.db") as db:
+        dist = db.score_distribution()
+        high_scores = sum(v for k, v in dist.items() if k >= 7)
+        if high_scores:
+            console.print(f"\n  [green]{high_scores} roles scored 7+[/green] — worth a closer look.")
+
+    # Suggest Obsidian if not set up yet
+    vault_marker = cfg.data_dir / "obsidian-vault" / "Dashboard.md"
+    if not vault_marker.exists():
+        console.print(f"\n[bold]Want a better way to manage these?[/bold]")
+        console.print(f"  jobkit has an Obsidian integration that gives you a live dashboard,")
+        console.print(f"  apply/reject tracking, and weekly recaps — all from your company notes.")
+        console.print(f"\n  Set it up with:")
+        console.print(f"  docker run -it -v ~/jobkit-data:/data jobkit obsidian-setup")
+        console.print(f"\n  Then open ~/jobkit-data/obsidian-vault/ as a vault in Obsidian.")
+        console.print(f"  [dim](Requires Obsidian with the Dataview plugin installed.)[/dim]")
 
 @app.command()
 def status():
