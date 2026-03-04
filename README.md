@@ -36,7 +36,7 @@ Job Boards (LinkedIn, Indeed, ZipRecruiter)
 ### Setup
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/jobkit.git
+git clone https://github.com/pieChartsAreLies/JobKit.git
 cd jobkit
 ./setup.sh
 ```
