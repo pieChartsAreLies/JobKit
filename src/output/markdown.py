@@ -3,6 +3,12 @@ from datetime import date
 from src.profile.models import JobResult, ScoredJob
 
 UNSAFE_CHARS = re.compile(r'[<>:"/\\|?*]')
+EXCESS_BLANKS = re.compile(r'\n\s*\n(\s*\n)+')
+
+
+def _collapse_blanks(text: str) -> str:
+    """Collapse whitespace-only lines and consecutive blank lines into a single blank line."""
+    return EXCESS_BLANKS.sub('\n\n', text).strip()
 
 
 def company_note_filename(company: str, title: str) -> str:
@@ -39,7 +45,7 @@ Score: {scored.score}/10 | Archetype: {scored.archetype}
 {scored.summary}
 
 ##### Job Description
-{job.description}
+{_collapse_blanks(job.description)}
 """
 
 
