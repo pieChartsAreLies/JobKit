@@ -118,6 +118,16 @@ def status():
     db.close()
 
 @app.command()
+def schedule(hours: int = typer.Option(12, help="Hours between scans")):
+    """Start persistent scanning on a schedule."""
+    cfg = get_config()
+    if not cfg.is_setup_complete:
+        console.print("[red]Run 'jobkit setup' first.[/red]")
+        raise typer.Exit(1)
+    from src.cli.scheduler import start_scheduler
+    start_scheduler(cfg, hours=hours)
+
+@app.command()
 def resume(company_role: str):
     """Generate a tailored resume for a specific role."""
     cfg = get_config()
