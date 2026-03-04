@@ -27,6 +27,23 @@ def test_render_company_note_has_ai_summary():
     assert "Mixed fit." in note
     assert "##### Job Description" in note
 
+def test_render_company_note_resume_hint_high_score():
+    job = JobResult(title="Director of Data", company="Acme Corp",
+                    job_url="https://example.com/1", description="Lead data team...")
+    scored = ScoredJob(score=8, archetype="Data Leader",
+                       recommendation="APPLY", summary="Strong match.")
+    note = render_company_note(job, scored)
+    assert "Generate a tailored resume" in note
+    assert "jobkit resume" in note
+
+def test_render_company_note_no_resume_hint_low_score():
+    job = JobResult(title="Analyst", company="Small Co",
+                    job_url="https://example.com/2", description="Analyze data...")
+    scored = ScoredJob(score=5, archetype="IC Analyst",
+                       recommendation="CONSIDER", summary="OK fit.")
+    note = render_company_note(job, scored)
+    assert "Generate a tailored resume" not in note
+
 def test_render_company_note_filename():
     from src.output.markdown import company_note_filename
     assert company_note_filename("Acme Corp", "Director of Data") == "Acme Corp - Director of Data.md"

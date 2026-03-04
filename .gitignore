@@ -5,5 +5,5 @@ __pycache__/
 dist/
 data/
 .env
+.DS_Store
 .worktrees/
-=3.10

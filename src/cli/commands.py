@@ -45,7 +45,7 @@ def run():
             console.print(f"\n  [green]{high_scores} roles scored 7+[/green] — worth a closer look.")
 
     # Suggest Obsidian if not set up yet
-    vault_marker = cfg.data_dir / "obsidian-vault" / "Dashboard.md"
+    vault_marker = cfg.data_dir / "obsidian-vault" / "Dashboard.base"
     if not vault_marker.exists():
         console.print(f"\n[bold]Want a better way to manage these?[/bold]")
         console.print(f"  jobkit has an Obsidian integration that gives you a live dashboard,")
@@ -53,7 +53,7 @@ def run():
         console.print(f"\n  Set it up with:")
         console.print(f"  docker run -it -v ~/jobkit-data:/data jobkit obsidian-setup")
         console.print(f"\n  Then open ~/jobkit-data/obsidian-vault/ as a vault in Obsidian.")
-        console.print(f"  [dim](Requires Obsidian with the Dataview plugin installed.)[/dim]")
+        console.print(f"  [dim](Requires Obsidian v1.8+ — no plugins needed.)[/dim]")
 
 @app.command()
 def status():

@@ -7,7 +7,7 @@ Built for any professional job seeker who wants to spend less time scrolling job
 ## How It Works
 
 ```
-Job Boards (LinkedIn, Indeed, Glassdoor, ZipRecruiter)
+Job Boards (LinkedIn, Indeed, ZipRecruiter)
     |
     v
 [Scraper] --> [Dedup] --> [Title Filter] --> [AI Scorer] --> [Markdown Output]
@@ -19,7 +19,7 @@ Job Boards (LinkedIn, Indeed, Glassdoor, ZipRecruiter)
 
 **The pipeline in plain English:**
 
-1. **Scrape** publicly listed jobs from four major boards using your target titles and location preferences.
+1. **Scrape** publicly listed jobs from major boards using your target titles and location preferences.
 2. **Deduplicate** against a local SQLite database. Canonical job IDs strip tracking parameters from URLs so the same posting from different referral links counts once.
 3. **Filter by title** using a regex include pattern and exclusion terms generated from your rubric. Keeps only roles worth scoring.
 4. **Score with AI** by sending each job description to the LLM provider you chose during setup. The scorer evaluates fit against your personalized rubric (archetypes, penalties, boosts) and assigns a 1-10 score with a recommendation (APPLY, CONSIDER, or SKIP).
@@ -29,8 +29,9 @@ Job Boards (LinkedIn, Indeed, Glassdoor, ZipRecruiter)
 
 ### Prerequisites
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running
-- An LLM API key (Gemini is free, or use Ollama for fully local processing)
+1. **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** installed and running
+2. **[Obsidian](https://obsidian.md/)** (free) for the job search dashboard (optional but recommended)
+3. An LLM API key (Gemini is free, or use Ollama for fully local processing)
 
 ### Setup
 
@@ -84,10 +85,10 @@ docker run -d -v ~/jobkit-data:/data jobkit schedule --hours 6
 
 ### Scraping
 
-jobkit uses the [JobSpy](https://github.com/Bunsly/JobSpy) library to scrape public job listings. No account credentials are needed. JobSpy fetches from publicly accessible pages on Indeed, LinkedIn, Glassdoor, and ZipRecruiter.
+jobkit uses the [JobSpy](https://github.com/Bunsly/JobSpy) library to scrape public job listings. No account credentials are needed. JobSpy fetches from publicly accessible pages on Indeed, LinkedIn, and ZipRecruiter.
 
 Configurable options:
-- **Sites**: Choose which boards to scrape (default: all four)
+- **Sites**: Choose which boards to scrape (default: Indeed, LinkedIn, ZipRecruiter)
 - **Hours old**: Only fetch listings posted within the last N hours (default: 24)
 - **Results per search**: 25 results per title per board
 - **Proxy**: Optional proxy support if you run into rate limiting
@@ -353,18 +354,16 @@ jobkit obsidian-setup --vault-path ~/Documents/JobSearch
 
 ### What it creates
 
-- **Dashboard.md**: A Dataview-powered dashboard showing your active pipeline, apply queue (score 7+), applied roles, and score distribution.
-- **Templates/Weekly Recap.md**: A weekly reflection template for tracking applications, interviews, and strategy adjustments.
+- **Dashboard.base**: A live dashboard with three views: full pipeline (grouped by score), apply queue (score 7+, not yet applied), and applied tracker (with outcome status).
 - **Companies/**: Symlinked to `~/jobkit-data/output/companies/` so new company notes appear automatically.
 - **Resumes/**: Symlinked to `~/jobkit-data/output/resumes/`.
 - **Cover Letters/**: Symlinked to `~/jobkit-data/output/cover_letters/`.
 
 ### Requirements
 
-- [Obsidian](https://obsidian.md/) (free)
-- [Dataview plugin](https://github.com/blacksmithgu/obsidian-dataview) (for the dashboard queries)
+- [Obsidian](https://obsidian.md/) (free, v1.8+ for Bases support)
 
-Open the vault folder in Obsidian, install Dataview from Community Plugins, and the dashboard will populate automatically as jobkit writes company notes.
+No plugins required. The dashboard uses Obsidian's built-in Bases feature. Open the vault folder in Obsidian and click Dashboard.base to see your pipeline.
 
 ### Tracking applications
 
@@ -378,7 +377,7 @@ declined: false
 ghosted: false
 ```
 
-The Dataview dashboard queries these fields, so updating them in any note immediately updates the dashboard views.
+The Dashboard.base views query these fields, so updating them in any note immediately updates the dashboard.
 
 ## Configuration Reference
 
@@ -405,7 +404,7 @@ All settings live in `~/jobkit-data/profile/config.json`.
 | `industries_include` | list[str] | `[]` | Industries to target (empty = all). |
 | `industries_exclude` | list[str] | `[]` | Industries to exclude from results. |
 | `deal_breakers` | list[str] | `[]` | Hard disqualifiers fed into rubric generation. |
-| `sites` | list[str] | `["indeed", "linkedin", "glassdoor", "zip_recruiter"]` | Job boards to scrape. |
+| `sites` | list[str] | `["indeed", "linkedin", "zip_recruiter"]` | Job boards to scrape. |
 | `hours_old` | integer | `24` | Only fetch listings posted within this many hours. |
 | `proxy` | string or null | `null` | Proxy URL for scraping (if needed for rate limits). |
 

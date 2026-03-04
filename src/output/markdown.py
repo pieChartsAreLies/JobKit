@@ -19,6 +19,16 @@ def company_note_filename(company: str, title: str) -> str:
 
 def render_company_note(job: JobResult, scored: ScoredJob) -> str:
     today = date.today().isoformat()
+    fname = company_note_filename(job.company, job.title)
+    resume_hint = ""
+    if scored.score >= 7:
+        resume_hint = f"""
+> [!tip] Interested? Generate a tailored resume:
+> ```
+> docker run -it -v ~/jobkit-data:/data jobkit resume "/data/output/companies/{fname}"
+> ```
+
+"""
     return f"""---
 company: "{job.company}"
 type: Job Post
@@ -38,7 +48,7 @@ reports_to: "{scored.reports_to}"
 team_size: "{scored.team_size}"
 tech_stack: "{scored.tech_stack}"
 ---
-
+{resume_hint}
 ##### AI Summary
 Score: {scored.score}/10 | Archetype: {scored.archetype}
 

@@ -1,0 +1,56 @@
+filters:
+  and:
+    - file.inFolder("Companies")
+    - 'type == "Job Post"'
+
+formulas:
+  days_ago: 'if(date_discovered, (today() - date(date_discovered)).days, "")'
+  outcome: 'if(rejection, "Rejected", if(declined, "Declined", if(ghosted, "Ghosted", if(applied, "Pending", ""))))'
+
+properties:
+  formula.days_ago:
+    displayName: "Days Ago"
+  formula.outcome:
+    displayName: "Outcome"
+
+views:
+  - type: table
+    name: "Pipeline"
+    order:
+      - file.name
+      - score
+      - recommendation
+      - location
+      - salary_range
+      - formula.days_ago
+    groupBy:
+      property: score
+      direction: DESC
+    summaries:
+      score: Filled
+
+  - type: table
+    name: "Apply Queue"
+    filters:
+      and:
+        - 'score >= 7'
+        - 'applied == false'
+    order:
+      - file.name
+      - score
+      - salary_range
+      - location
+      - recommendation
+      - formula.days_ago
+
+  - type: table
+    name: "Applied"
+    filters:
+      and:
+        - 'applied == true'
+    order:
+      - file.name
+      - score
+      - date_applied
+      - formula.outcome
+      - salary_range
