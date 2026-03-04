@@ -1,0 +1,8 @@
+version: "3.8"
+services:
+  jobkit:
+    build: .
+    volumes:
+      - ~/jobkit-data:/data
+    stdin_open: true
+    tty: true
