@@ -3,46 +3,10 @@ from pathlib import Path
 from rich.console import Console
 from rich.prompt import Prompt, Confirm
 from src.config import Config
-from src.cli.prompts import guidance, wait_for_file
+from src.cli.prompts import guidance, collect_paste
 from src.llm.base import get_provider
 
 console = Console()
-
-CV_TEMPLATE = """# Your Resume / CV
-
-Paste your full resume below this line. Include as much detail as possible:
-- Every role you've held with dates, company, and title
-- Projects you've led with measurable outcomes
-- Technologies and tools you've used
-- Team sizes you've managed
-- Industry context
-
-The more detail you provide here, the better your tailored resumes will be.
-A 5-page detailed CV works better than a 1-page polished resume for this step.
-
----
-
-"""
-
-IDEAL_JOBS_TEMPLATE = """# Ideal Job Descriptions
-
-Paste 2-3 job descriptions below that represent roles where you'd be a strong,
-excited fit. These teach the AI what a "good match" looks like for you.
-
-Pick roles that match the seniority, scope, and type of work you're targeting.
-
-## Job 1
-
-[Paste first job description here]
-
-## Job 2
-
-[Paste second job description here]
-
-## Job 3 (optional)
-
-[Paste third job description here]
-"""
 
 
 def run_wizard(cfg: Config):
@@ -51,30 +15,46 @@ def run_wizard(cfg: Config):
 
     # Step 1: CV
     guidance("Step 1: Your Career History",
-        "We're going to use your resume as the foundation for understanding your experience. "
+        "We need your resume as the foundation for understanding your experience. "
         "The more detail you include, the better your tailored resumes will be later. "
-        "Don't worry about formatting or length. Include every project you've led, "
-        "technologies you've worked with, team sizes, and measurable outcomes. "
-        "A 5-page detailed CV is better than a 1-page polished resume for this step.")
+        "Don't worry about formatting or length. Include every role, project, "
+        "technology, team size, and measurable outcome you can think of. "
+        "A 5-page detailed CV works better than a 1-page polished resume for this step.")
 
     cv_path = cfg.profile_dir / "cv.md"
-    if not cv_path.exists():
-        cv_path.write_text(CV_TEMPLATE)
-    if not wait_for_file(cv_path, "Paste your full resume/CV into this file."):
-        raise typer.Abort()
+    if cv_path.exists() and cv_path.stat().st_size > 50:
+        console.print(f"[green]Found existing CV ({cv_path.stat().st_size:,} bytes).[/green]")
+        if not Confirm.ask("Use existing CV?", default=True):
+            cv_text = collect_paste("Copy your full resume/CV and paste it here:")
+            if not cv_text:
+                raise typer.Abort()
+            cv_path.write_text(cv_text)
+    else:
+        cv_text = collect_paste("Copy your full resume/CV and paste it here:")
+        if not cv_text:
+            raise typer.Abort()
+        cv_path.write_text(cv_text)
 
     # Step 2: Ideal Jobs
     guidance("Step 2: Ideal Job Calibration",
-        "These reference postings teach the AI what a good match looks like for you specifically. "
+        "These reference postings teach the AI what a good match looks like for you. "
         "Pick 2-3 roles where you'd genuinely be excited and qualified. "
-        "The AI will learn your sweet spot from these examples, including the right seniority level, "
+        "The AI will learn your sweet spot from these examples, including seniority, "
         "industry fit, and responsibility scope.")
 
     ideal_path = cfg.profile_dir / "ideal_jobs.md"
-    if not ideal_path.exists():
-        ideal_path.write_text(IDEAL_JOBS_TEMPLATE)
-    if not wait_for_file(ideal_path, "Paste 2-3 ideal job descriptions into this file."):
-        raise typer.Abort()
+    if ideal_path.exists() and ideal_path.stat().st_size > 50:
+        console.print(f"[green]Found existing ideal jobs ({ideal_path.stat().st_size:,} bytes).[/green]")
+        if not Confirm.ask("Use existing ideal jobs?", default=True):
+            ideal_text = collect_paste("Paste 2-3 ideal job descriptions here (separate them with a blank line):")
+            if not ideal_text:
+                raise typer.Abort()
+            ideal_path.write_text(ideal_text)
+    else:
+        ideal_text = collect_paste("Paste 2-3 ideal job descriptions here (separate them with a blank line):")
+        if not ideal_text:
+            raise typer.Abort()
+        ideal_path.write_text(ideal_text)
 
     # Step 3: Preferences
     guidance("Step 3: Preferences",
@@ -126,14 +106,20 @@ def run_wizard(cfg: Config):
     llm_options = {}
     if provider_name == "gemini":
         console.print("\nGet a free API key at: [link]https://aistudio.google.com/apikey[/link]")
+        console.print("[dim]An API key is a free, private password that lets jobkit talk to the AI "
+                      "on your behalf. It takes 30 seconds to create one.[/dim]")
         api_key = Prompt.ask("Paste your Gemini API key")
     elif provider_name == "ollama":
         host = Prompt.ask("Ollama host", default="http://localhost:11434")
         model = Prompt.ask("Model name", default="gemma2")
         llm_options = {"host": host, "model": model}
     elif provider_name == "openai":
+        console.print("[dim]An API key is a private password that lets jobkit talk to the AI "
+                      "on your behalf.[/dim]")
         api_key = Prompt.ask("Paste your OpenAI API key")
     elif provider_name == "anthropic":
+        console.print("[dim]An API key is a private password that lets jobkit talk to the AI "
+                      "on your behalf.[/dim]")
         api_key = Prompt.ask("Paste your Anthropic API key")
 
     if provider_name != "ollama":

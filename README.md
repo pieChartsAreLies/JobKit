@@ -477,6 +477,16 @@ The queue handles 429 errors automatically with exponential backoff. If you see 
 2. Check your provider's rate limit tier
 3. Switch to Ollama for unlimited local processing
 
+### Permission denied on Linux
+
+On native Linux (not Docker Desktop for Mac/Windows), the container runs as a non-root `jobkit` user. If you see "Permission Denied" errors writing to `~/jobkit-data`, fix ownership:
+
+```bash
+sudo chown -R 1000:1000 ~/jobkit-data
+```
+
+This matches the UID of the `jobkit` user inside the container.
+
 ### Resetting everything
 
 To wipe your profile and start over:
