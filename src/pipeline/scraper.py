@@ -4,14 +4,26 @@ import sys
 from jobspy import scrape_jobs as jobspy_scrape
 from src.profile.models import Preferences, JobResult
 
+COUNTRY_TO_INDEED = {
+    "United States": "USA", "United Kingdom": "UK", "Germany": "Germany",
+    "France": "France", "Netherlands": "Netherlands", "Spain": "Spain",
+    "Italy": "Italy", "Sweden": "Sweden", "Ireland": "Ireland",
+    "Canada": "Canada", "Australia": "Australia", "India": "India",
+}
+
 def build_search_configs(prefs: Preferences) -> list[dict]:
     configs = []
-    location = "United States" if prefs.location_preference in ("remote", "any") else ", ".join(prefs.geographic_preferences) or "United States"
+    country = prefs.country or "United States"
+    if prefs.location_preference in ("hybrid", "onsite") and prefs.geographic_preferences:
+        location = ", ".join(prefs.geographic_preferences)
+    else:
+        location = country
     for title in prefs.target_titles:
         configs.append({
             "search_term": title,
             "location": location,
             "sites": prefs.sites,
+            "country": country,
         })
     return configs
 
@@ -22,6 +34,7 @@ def scrape_jobs(prefs: Preferences) -> list[JobResult]:
 
     for cfg in configs:
         try:
+            country = cfg.get("country", "United States")
             kwargs = {
                 "site_name": cfg["sites"],
                 "search_term": cfg["search_term"],
@@ -29,7 +42,7 @@ def scrape_jobs(prefs: Preferences) -> list[JobResult]:
                 "job_type": "fulltime",
                 "results_wanted": 25,
                 "hours_old": prefs.hours_old,
-                "country_indeed": "USA",
+                "country_indeed": COUNTRY_TO_INDEED.get(country, country),
                 "linkedin_fetch_description": True,
                 "description_format": "markdown",
                 "verbose": 0,

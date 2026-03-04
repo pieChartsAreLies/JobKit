@@ -12,6 +12,17 @@ def test_build_search_configs():
     assert len(configs) >= 2
     assert all("search_term" in c for c in configs)
     assert all("location" in c for c in configs)
+    assert all(c["country"] == "United States" for c in configs)
+
+def test_build_search_configs_non_us():
+    prefs = Preferences(
+        target_titles=["UX Design Manager"],
+        location_preference="any",
+        country="Germany",
+    )
+    configs = build_search_configs(prefs)
+    assert configs[0]["location"] == "Germany"
+    assert configs[0]["country"] == "Germany"
 
 @patch("src.pipeline.scraper.jobspy_scrape")
 def test_scrape_jobs_returns_job_results(mock_scrape):

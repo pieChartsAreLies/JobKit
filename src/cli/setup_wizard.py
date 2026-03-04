@@ -80,12 +80,20 @@ def run_wizard(cfg: Config):
     salary = Prompt.ask("Minimum base salary (or 'skip')", default="skip")
     min_salary = int(salary.replace("k", "000").replace("K", "000").replace("$", "").replace(",", "")) if salary != "skip" else None
 
+    country = Prompt.ask("Country (where you're searching for jobs)",
+                         default="United States")
+
     location = Prompt.ask("Location preference",
                           choices=["remote", "hybrid", "onsite", "any"], default="any")
 
     geo = ""
     if location in ("hybrid", "onsite"):
         geo = Prompt.ask("Preferred cities/regions (comma-separated)", default="")
+
+    # Auto-filter sites based on country
+    default_sites = ["indeed", "linkedin"]
+    if country == "United States":
+        default_sites.append("zip_recruiter")
 
     industries_exclude = Prompt.ask("Industries to exclude (comma-separated, or 'none')", default="none")
     deal_breakers = Prompt.ask("Deal-breakers (comma-separated, or 'none')", default="none")
@@ -96,6 +104,8 @@ def run_wizard(cfg: Config):
         min_salary=min_salary,
         location_preference=location,
         geographic_preferences=[g.strip() for g in geo.split(",") if g.strip()],
+        country=country,
+        sites=default_sites,
         industries_exclude=[i.strip() for i in industries_exclude.split(",") if i.strip() and i != "none"],
         deal_breakers=[d.strip() for d in deal_breakers.split(",") if d.strip() and d != "none"],
     )

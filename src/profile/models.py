@@ -10,6 +10,7 @@ class Preferences(BaseModel):
     min_salary: int | None = None
     location_preference: str = "any"
     geographic_preferences: list[str] = []
+    country: str = "United States"
     industries_include: list[str] = []
     industries_exclude: list[str] = []
     deal_breakers: list[str] = []
