@@ -1,19 +1,34 @@
-FROM python:3.11-slim
+# Stage 1: Build
+FROM python:3.11-slim AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential libpango1.0-dev libpangocairo-1.0-0 \
+    build-essential \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-
 COPY pyproject.toml .
-RUN pip install --no-cache-dir -e ".[dev]"
+RUN pip install --no-cache-dir . && pip install --no-cache-dir ".[dev]"
 
+# Stage 2: Runtime
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf2.0-0 \
+    libffi8 libcairo2 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd --create-home --shell /bin/bash jobkit
+WORKDIR /app
+
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
 COPY . .
 
-RUN mkdir -p /data
+RUN mkdir -p /data && chown jobkit:jobkit /data
+USER jobkit
 
 VOLUME ["/data"]
+HEALTHCHECK --interval=30s --timeout=5s CMD python -c "from src.config import Config; print('ok')"
 
-ENTRYPOINT ["jobkit"]
+ENTRYPOINT ["python", "-m", "src.cli.commands"]
 CMD ["--help"]
