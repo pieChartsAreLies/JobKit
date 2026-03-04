@@ -1,0 +1,94 @@
+/* Cover letter PDF stylesheet -- clean, readable, single-column */
+
+@page {
+    size: letter;
+    margin: 0.8in;
+}
+
+body {
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 0;
+}
+
+/* --- Headings --- */
+
+h1 {
+    font-size: 16pt;
+    font-weight: 700;
+    color: #111;
+    margin: 0 0 6pt 0;
+}
+
+h2 {
+    font-size: 13pt;
+    font-weight: 600;
+    color: #222;
+    margin: 12pt 0 4pt 0;
+}
+
+h3 {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #333;
+    margin: 8pt 0 3pt 0;
+}
+
+/* --- Paragraphs --- */
+
+p {
+    margin: 0 0 8pt 0;
+    text-align: left;
+}
+
+/* First paragraph after a heading gets no extra top margin */
+h1 + p, h2 + p, h3 + p {
+    margin-top: 2pt;
+}
+
+strong {
+    font-weight: 600;
+}
+
+em {
+    font-style: italic;
+}
+
+a {
+    color: #1a1a1a;
+    text-decoration: none;
+}
+
+/* --- Lists --- */
+
+ul, ol {
+    margin: 4pt 0 8pt 18pt;
+    padding: 0;
+}
+
+li {
+    margin: 2pt 0;
+    line-height: 1.45;
+}
+
+/* --- Horizontal rule --- */
+
+hr {
+    border: none;
+    border-top: 0.5pt solid #ccc;
+    margin: 12pt 0;
+}
+
+/* --- Page break control --- */
+
+p {
+    orphans: 3;
+    widows: 3;
+}
+
+h1, h2, h3 {
+    break-after: avoid;
+}
