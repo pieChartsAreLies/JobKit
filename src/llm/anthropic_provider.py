@@ -40,7 +40,7 @@ class AnthropicProvider(LLMProvider):
         )
         return response.content[0].text
 
-    def validate_connection(self) -> bool:
+    def validate_connection(self) -> tuple[bool, str]:
         try:
             client = self._get_client()
             response = client.messages.create(
@@ -49,6 +49,8 @@ class AnthropicProvider(LLMProvider):
                 messages=[{"role": "user", "content": "Respond with: OK"}],
                 temperature=0,
             )
-            return "OK" in response.content[0].text
-        except Exception:
-            return False
+            if "OK" in response.content[0].text:
+                return True, ""
+            return False, "Unexpected response from API. Key may be invalid."
+        except Exception as e:
+            return False, str(e)

@@ -42,7 +42,7 @@ class GeminiProvider(LLMProvider):
         )
         return response.text
 
-    def validate_connection(self) -> bool:
+    def validate_connection(self) -> tuple[bool, str]:
         try:
             from google.genai import types
 
@@ -55,9 +55,11 @@ class GeminiProvider(LLMProvider):
                     max_output_tokens=10,
                 ),
             )
-            return "OK" in response.text
-        except Exception:
-            return False
+            if "OK" in response.text:
+                return True, ""
+            return False, "Unexpected response from API. Key may be invalid."
+        except Exception as e:
+            return False, str(e)
 
     @staticmethod
     def _parse_json_response(raw: str) -> dict:

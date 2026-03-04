@@ -33,9 +33,13 @@ class OllamaProvider(LLMProvider):
         response.raise_for_status()
         return response.json()["response"]
 
-    def validate_connection(self) -> bool:
+    def validate_connection(self) -> tuple[bool, str]:
         try:
             r = httpx.get(f"{self.host}/api/tags", timeout=5)
-            return r.status_code == 200
-        except Exception:
-            return False
+            if r.status_code == 200:
+                return True, ""
+            return False, f"Ollama returned status {r.status_code}"
+        except httpx.ConnectError:
+            return False, f"Could not connect to Ollama at {self.host}. Is it running? (ollama serve)"
+        except Exception as e:
+            return False, str(e)

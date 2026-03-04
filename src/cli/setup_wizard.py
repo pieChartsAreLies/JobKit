@@ -142,11 +142,12 @@ def run_wizard(cfg: Config):
     while True:
         console.print("\nValidating connection...", style="bold")
         llm = get_provider(provider_name, api_key=api_key, **llm_options)
-        if llm.validate_connection():
+        ok, error = llm.validate_connection()
+        if ok:
             console.print("[green]Connection successful![/green]")
             break
         else:
-            console.print("[red]Connection failed.[/red]")
+            console.print(f"[red]Connection failed: {error}[/red]")
             retry_choice = Prompt.ask(
                 "What would you like to do?",
                 choices=["retry", "change", "skip"],

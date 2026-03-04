@@ -38,10 +38,14 @@ def test_ollama_complete(mock_post):
 @patch("src.llm.ollama.httpx.get")
 def test_ollama_validate_success(mock_get):
     mock_get.return_value = MagicMock(status_code=200)
-    assert OllamaProvider().validate_connection() is True
+    ok, error = OllamaProvider().validate_connection()
+    assert ok is True
+    assert error == ""
 
 
 @patch("src.llm.ollama.httpx.get")
 def test_ollama_validate_failure(mock_get):
     mock_get.side_effect = Exception("Connection refused")
-    assert OllamaProvider().validate_connection() is False
+    ok, error = OllamaProvider().validate_connection()
+    assert ok is False
+    assert "Connection refused" in error

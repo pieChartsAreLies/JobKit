@@ -7,7 +7,7 @@ class LLMProvider(ABC):
         ...
 
     @abstractmethod
-    def validate_connection(self) -> bool:
+    def validate_connection(self) -> tuple[bool, str]:
         ...
 
     @staticmethod

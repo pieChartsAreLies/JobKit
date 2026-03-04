@@ -41,7 +41,7 @@ class OpenAIProvider(LLMProvider):
         )
         return response.choices[0].message.content
 
-    def validate_connection(self) -> bool:
+    def validate_connection(self) -> tuple[bool, str]:
         try:
             client = self._get_client()
             response = client.chat.completions.create(
@@ -50,6 +50,8 @@ class OpenAIProvider(LLMProvider):
                 temperature=0,
                 max_tokens=10,
             )
-            return "OK" in response.choices[0].message.content
-        except Exception:
-            return False
+            if "OK" in response.choices[0].message.content:
+                return True, ""
+            return False, "Unexpected response from API. Key may be invalid."
+        except Exception as e:
+            return False, str(e)
