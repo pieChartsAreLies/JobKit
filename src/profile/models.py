@@ -13,7 +13,7 @@ class Preferences(BaseModel):
     industries_include: list[str] = []
     industries_exclude: list[str] = []
     deal_breakers: list[str] = []
-    sites: list[str] = ["indeed", "linkedin", "glassdoor", "zip_recruiter"]
+    sites: list[str] = ["indeed", "linkedin", "zip_recruiter"]
     hours_old: int = 24
     proxy: str | None = None
 
