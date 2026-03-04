@@ -9,56 +9,10 @@ console = Console()
 
 def run_scan(cfg: Config):
     """Execute a single scan cycle."""
-    from src.pipeline.scraper import scrape_jobs
-    from src.pipeline.dedup import JobDB
-    from src.pipeline.filter import matches_title_filter
-    from src.pipeline.scorer import score_job
-    from src.pipeline.queue import RateLimitedQueue
-    from src.output.markdown import render_company_note, company_note_filename
-    from src.profile.models import Preferences, Rubric
-    from src.llm.base import get_provider
+    from src.pipeline.runner import run_pipeline
 
-    user_config = cfg.load_config()
-    prefs = Preferences.model_validate_json((cfg.profile_dir / "preferences.json").read_text())
-    rubric = Rubric.model_validate_json((cfg.profile_dir / "rubric.json").read_text())
-    cv_summary = user_config.get("cv_summary", "")
-    llm = get_provider(user_config["llm_provider"], api_key=user_config.get("api_key", ""),
-                       **user_config.get("llm_options", {}))
-
-    db = JobDB(cfg.db_dir / "jobkit.db")
-
-    console.print(f"[bold]Scan starting...[/bold]")
-    all_jobs = scrape_jobs(prefs)
-    new_jobs = db.filter_new(all_jobs)
-    filtered = [j for j in new_jobs if matches_title_filter(j.title, rubric)]
-
-    if not filtered:
-        console.print(f"No new jobs. Found {len(all_jobs)}, {len(new_jobs)} new, 0 after filter.")
-        db.log_run(len(all_jobs), len(new_jobs), 0)
-        db.close()
-        return
-
-    queue = RateLimitedQueue(requests_per_minute=user_config.get("rpm", 10))
-
-    def score_fn(job):
-        return (job, score_job(job, rubric, cv_summary, llm))
-
-    results = queue.process_batch(filtered, score_fn, progress=True)
-
-    scored_count = 0
-    for item in results:
-        if item is None:
-            continue
-        job, scored = item
-        db.insert_job(job, scored)
-        if scored.score >= 4:
-            note = render_company_note(job, scored)
-            filename = company_note_filename(job.company, job.title)
-            (cfg.companies_dir / filename).write_text(note)
-            scored_count += 1
-
-    db.log_run(len(all_jobs), len(new_jobs), scored_count)
-    db.close()
+    console.print("[bold]Scan starting...[/bold]")
+    scored_count = run_pipeline(cfg)
     console.print(f"[green]Scan complete. {scored_count} new notes.[/green]")
 
 

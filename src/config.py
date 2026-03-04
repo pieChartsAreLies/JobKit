@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import os
 
 DEFAULT_DATA_DIR = Path("/data") if Path("/data").exists() else Path.home() / "jobkit-data"
 
@@ -30,6 +31,13 @@ class Config:
     def save_config(self, data: dict):
         self.profile_dir.mkdir(parents=True, exist_ok=True)
         self.config_path.write_text(json.dumps(data, indent=2))
+
+    def get_api_key(self) -> str:
+        """Return API key from JOBKIT_API_KEY env var, falling back to config.json."""
+        env_key = os.environ.get("JOBKIT_API_KEY")
+        if env_key:
+            return env_key
+        return self.load_config().get("api_key", "")
 
     @property
     def is_setup_complete(self) -> bool:

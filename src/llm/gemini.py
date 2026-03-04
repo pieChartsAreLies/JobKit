@@ -28,22 +28,32 @@ class GeminiProvider(LLMProvider):
         temperature: float = 0.3,
         model: str | None = None,
     ) -> str:
+        from google.genai import types
+
         client = self._get_client()
         use_model = model or self.scoring_model
         response = client.models.generate_content(
             model=use_model,
-            contents=f"{system_prompt}\n\n{user_prompt}",
-            config={"temperature": temperature},
+            contents=user_prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system_prompt,
+                temperature=temperature,
+            ),
         )
         return response.text
 
     def validate_connection(self) -> bool:
         try:
+            from google.genai import types
+
             client = self._get_client()
             response = client.models.generate_content(
                 model=self.scoring_model,
                 contents="Respond with exactly: OK",
-                config={"temperature": 0, "max_output_tokens": 10},
+                config=types.GenerateContentConfig(
+                    temperature=0,
+                    max_output_tokens=10,
+                ),
             )
             return "OK" in response.text
         except Exception:

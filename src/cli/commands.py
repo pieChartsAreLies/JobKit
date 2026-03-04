@@ -29,63 +29,8 @@ def run():
         console.print("[red]jobkit is not set up yet. Run 'jobkit setup' first.[/red]")
         raise typer.Exit(1)
 
-    from src.pipeline.scraper import scrape_jobs
-    from src.pipeline.dedup import JobDB
-    from src.pipeline.filter import matches_title_filter
-    from src.pipeline.scorer import score_job
-    from src.pipeline.queue import RateLimitedQueue
-    from src.output.markdown import render_company_note, company_note_filename
-    from src.profile.models import Preferences, Rubric
-    from src.llm.base import get_provider
-
-    user_config = cfg.load_config()
-    prefs = Preferences.model_validate_json((cfg.profile_dir / "preferences.json").read_text())
-    rubric = Rubric.model_validate_json((cfg.profile_dir / "rubric.json").read_text())
-    cv_summary = user_config.get("cv_summary", "")
-    llm = get_provider(user_config["llm_provider"], api_key=user_config.get("api_key", ""),
-                       **user_config.get("llm_options", {}))
-
-    db = JobDB(cfg.db_dir / "jobkit.db")
-
-    console.print("Scanning job boards...", style="bold")
-    all_jobs = scrape_jobs(prefs)
-    console.print(f"  Found {len(all_jobs)} total results")
-
-    new_jobs = db.filter_new(all_jobs)
-    console.print(f"  {len(new_jobs)} new (after dedup)")
-
-    filtered = [j for j in new_jobs if matches_title_filter(j.title, rubric)]
-    console.print(f"  {len(filtered)} match title filter")
-
-    if not filtered:
-        console.print("No new matching jobs found.", style="yellow")
-        db.log_run(len(all_jobs), len(new_jobs), 0)
-        db.close()
-        return
-
-    console.print(f"Scoring {len(filtered)} jobs...", style="bold")
-    queue = RateLimitedQueue(requests_per_minute=user_config.get("rpm", 10))
-
-    def score_fn(job):
-        return (job, score_job(job, rubric, cv_summary, llm))
-
-    results = queue.process_batch(filtered, score_fn, progress=True)
-
-    scored_count = 0
-    for item in results:
-        if item is None:
-            continue
-        job, scored = item
-        db.insert_job(job, scored)
-        if scored.score >= 4:
-            note = render_company_note(job, scored)
-            filename = company_note_filename(job.company, job.title)
-            (cfg.companies_dir / filename).write_text(note)
-            scored_count += 1
-
-    db.log_run(len(all_jobs), len(new_jobs), scored_count)
-    db.close()
-
+    from src.pipeline.runner import run_pipeline
+    scored_count = run_pipeline(cfg)
     console.print(f"\nDone! {scored_count} company notes written to {cfg.companies_dir}", style="bold green")
 
 @app.command()
@@ -97,25 +42,22 @@ def status():
         raise typer.Exit(0)
 
     from src.pipeline.dedup import JobDB
-    db = JobDB(cfg.db_dir / "jobkit.db")
+    with JobDB(cfg.db_dir / "jobkit.db") as db:
+        last = db.last_run()
+        if last:
+            console.print(f"Last run: {last['run_date']}")
+            console.print(f"  Jobs found: {last['jobs_found']} | New: {last['jobs_new']} | Scored: {last['jobs_scored']}")
+        else:
+            console.print("No runs yet. Use 'jobkit run' to start scanning.")
 
-    last = db.last_run()
-    if last:
-        console.print(f"Last run: {last['run_date']}")
-        console.print(f"  Jobs found: {last['jobs_found']} | New: {last['jobs_new']} | Scored: {last['jobs_scored']}")
-    else:
-        console.print("No runs yet. Use 'jobkit run' to start scanning.")
-
-    dist = db.score_distribution()
-    if dist:
-        table = Table(title="Score Distribution")
-        table.add_column("Score", style="cyan")
-        table.add_column("Count", style="green")
-        for score in sorted(dist.keys()):
-            table.add_row(str(score), str(dist[score]))
-        console.print(table)
-
-    db.close()
+        dist = db.score_distribution()
+        if dist:
+            table = Table(title="Score Distribution")
+            table.add_column("Score", style="cyan")
+            table.add_column("Count", style="green")
+            for score in sorted(dist.keys()):
+                table.add_row(str(score), str(dist[score]))
+            console.print(table)
 
 @app.command()
 def schedule(hours: int = typer.Option(12, help="Hours between scans")):
@@ -128,22 +70,121 @@ def schedule(hours: int = typer.Option(12, help="Hours between scans")):
     start_scheduler(cfg, hours=hours)
 
 @app.command()
-def resume(company_role: str):
+def resume(company_note: str = typer.Argument(help="Path to company note markdown file")):
     """Generate a tailored resume for a specific role."""
     cfg = get_config()
     if not cfg.is_setup_complete:
         console.print("[red]Run 'jobkit setup' first.[/red]")
         raise typer.Exit(1)
-    console.print(f"Resume generation for '{company_role}' - coming soon")
+
+    from src.pipeline.resume_gen import generate_resume, quality_check_resume
+    from src.llm.base import get_provider
+
+    note_path = Path(company_note)
+    if not note_path.exists():
+        console.print(f"[red]Company note not found: {note_path}[/red]")
+        raise typer.Exit(1)
+
+    user_config = cfg.load_config()
+    api_key = cfg.get_api_key()
+    llm = get_provider(user_config["llm_provider"], api_key=api_key,
+                       **user_config.get("llm_options", {}))
+
+    cv_text = (cfg.profile_dir / "cv.md").read_text()
+    jd_text = note_path.read_text()
+    contact = user_config.get("contact", {})
+
+    console.print("Generating resume...", style="bold")
+    resume_md = generate_resume(cv_text, jd_text, llm, contact=contact)
+
+    cfg.resumes_dir.mkdir(parents=True, exist_ok=True)
+    output_name = note_path.stem + " - Resume.md"
+    output_path = cfg.resumes_dir / output_name
+    output_path.write_text(resume_md)
+    console.print(f"Resume written to {output_path}", style="green")
+
+    console.print("Running quality check...", style="bold")
+    qc = quality_check_resume(resume_md, cv_text, llm)
+    issues = qc.get("issues", [])
+    if issues:
+        console.print(f"[yellow]Quality check found {len(issues)} issue(s):[/yellow]")
+        for issue in issues:
+            console.print(f"  - {issue.get('detail', issue)}")
+        corrected = qc.get("corrected_resume")
+        if corrected and corrected != resume_md:
+            corrected_path = cfg.resumes_dir / (note_path.stem + " - Resume (corrected).md")
+            corrected_path.write_text(corrected)
+            console.print(f"Corrected version written to {corrected_path}", style="green")
+    else:
+        console.print("Quality check passed.", style="green")
 
 @app.command()
-def cover_letter(company_role: str):
+def cover_letter(company_note: str = typer.Argument(help="Path to company note markdown file")):
     """Generate an outreach email for a specific role."""
     cfg = get_config()
     if not cfg.is_setup_complete:
         console.print("[red]Run 'jobkit setup' first.[/red]")
         raise typer.Exit(1)
-    console.print(f"Cover letter for '{company_role}' - coming soon")
+
+    from src.pipeline.cover_letter_gen import generate_cover_letter
+    from src.llm.base import get_provider
+
+    note_path = Path(company_note)
+    if not note_path.exists():
+        console.print(f"[red]Company note not found: {note_path}[/red]")
+        raise typer.Exit(1)
+
+    user_config = cfg.load_config()
+    api_key = cfg.get_api_key()
+    llm = get_provider(user_config["llm_provider"], api_key=api_key,
+                       **user_config.get("llm_options", {}))
+
+    cv_text = (cfg.profile_dir / "cv.md").read_text()
+    jd_text = note_path.read_text()
+    contact = user_config.get("contact", {})
+
+    # Extract scoring summary from the note if available (between AI Summary markers)
+    scoring_summary = ""
+    if "##### AI Summary" in jd_text:
+        parts = jd_text.split("##### AI Summary")
+        if len(parts) > 1:
+            summary_section = parts[1].split("##### ")[0] if "##### " in parts[1] else parts[1]
+            scoring_summary = summary_section.strip()
+
+    console.print("Generating cover letter...", style="bold")
+    letter_md = generate_cover_letter(cv_text, jd_text, scoring_summary, llm, contact=contact)
+
+    cfg.cover_letters_dir.mkdir(parents=True, exist_ok=True)
+    output_name = note_path.stem + " - Cover Letter.md"
+    output_path = cfg.cover_letters_dir / output_name
+    output_path.write_text(letter_md)
+    console.print(f"Cover letter written to {output_path}", style="green")
+
+@app.command()
+def render(
+    markdown_file: str = typer.Argument(help="Path to markdown file to render as PDF"),
+    output: str = typer.Option(None, "--output", "-o", help="Output PDF path (default: same name with .pdf)"),
+    css: str = typer.Option(None, "--css", help="Path to CSS stylesheet"),
+):
+    """Render a markdown file to PDF."""
+    from src.pipeline.pdf_renderer import markdown_to_pdf
+
+    md_path = Path(markdown_file)
+    if not md_path.exists():
+        console.print(f"[red]File not found: {md_path}[/red]")
+        raise typer.Exit(1)
+
+    if output:
+        pdf_path = Path(output)
+    else:
+        pdf_path = md_path.with_suffix(".pdf")
+
+    css_path = Path(css) if css else None
+
+    console.print(f"Rendering {md_path} to PDF...", style="bold")
+    md_text = md_path.read_text()
+    markdown_to_pdf(md_text, pdf_path, css_path=css_path)
+    console.print(f"PDF written to {pdf_path}", style="green")
 
 @app.command()
 def config():

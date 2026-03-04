@@ -7,6 +7,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY pyproject.toml .
+COPY src/ src/
+COPY templates/ templates/
+COPY obsidian-vault/ obsidian-vault/
 RUN pip install --no-cache-dir . && pip install --no-cache-dir ".[dev]"
 
 # Stage 2: Runtime

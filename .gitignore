@@ -6,3 +6,4 @@ dist/
 data/
 .env
 .worktrees/
+=3.10
