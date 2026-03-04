@@ -1,0 +1,189 @@
+{
+  "archetypes": [
+    {
+      "name": "Data & Analytics Strategy Leader",
+      "description": "Leads a broad data org encompassing analytics, governance, platform, and/or engineering teams. Primary value is organizational leadership, cross-functional alignment, platform strategy, and scaling data capabilities.",
+      "score_range": [7, 10],
+      "fit_assessment": "BEST FIT. This is the candidate's wheelhouse: org-level leadership across analytics, governance, and platform."
+    },
+    {
+      "name": "Data Governance & Compliance Leader",
+      "description": "Primary mandate is narrowly focused on data governance, compliance, metadata management, data quality, catalog/lineage. Deep governance discipline focus with team leadership.",
+      "score_range": [6, 9],
+      "fit_assessment": "STRONG FIT. Candidate built governance programs from scratch. Ceiling of 9 because it underutilizes broader org leadership skills."
+    },
+    {
+      "name": "Data Platform & Engineering Leader",
+      "description": "Leads data engineering and platform teams. Owns data architecture, pipeline strategy, platform reliability, and cost optimization. Key distinction: directing platform strategy vs. personally writing production code.",
+      "score_range": [5, 8],
+      "fit_assessment": "GOOD FIT when the role is about platform leadership and architectural decisions (ceiling 8). POOR FIT (ceiling 4) when the role requires personal implementation of streaming systems or infrastructure-as-code."
+    },
+    {
+      "name": "Analytics & BI Leader",
+      "description": "Leads analytics/BI teams, dashboard delivery, reporting strategy, business insights. May include some platform or governance work.",
+      "score_range": [5, 8],
+      "fit_assessment": "GOOD FIT if platform strategy or org building is a meaningful component. Ceiling of 8 because pure analytics delivery is secondary."
+    },
+    {
+      "name": "Consumer Insights / Research Leader",
+      "description": "Leads market research, consumer research, survey design, qualitative/quantitative research programs. Data is an input, not the product.",
+      "score_range": [2, 4],
+      "fit_assessment": "POOR FIT. Different discipline entirely. No experience with survey methodology, focus groups, or qualitative research."
+    },
+    {
+      "name": "Data Science / ML Leader",
+      "description": "Leads data science teams, ML model development, experimentation, statistical modeling as primary output.",
+      "score_range": [2, 4],
+      "fit_assessment": "POOR FIT. Candidate does not build or lead production ML/statistical modeling."
+    },
+    {
+      "name": "Data Product Manager",
+      "description": "Owns data product roadmap, prioritization, stakeholder management. Title is PM. May or may not have direct team leadership.",
+      "score_range": [3, 5],
+      "fit_assessment": "POOR FIT. Candidate is a people leader, not a product manager."
+    },
+    {
+      "name": "AI/ML Strategy Leader",
+      "description": "Central mandate is building/leading AI/ML capabilities, LLM deployment, generative AI programs as the primary organizational function.",
+      "score_range": [4, 6],
+      "fit_assessment": "MIXED FIT. Candidate has real AI hands-on experience but has not led a dedicated AI org."
+    }
+  ],
+  "penalties": [
+    {
+      "name": "Hard experience requirement mismatch",
+      "points": -2,
+      "condition": "JD requires specific years in a discipline the candidate has never held"
+    },
+    {
+      "name": "Wrong discipline primary",
+      "points": -3,
+      "condition": "Consumer research, people analytics, or sales ops is the primary function"
+    },
+    {
+      "name": "Personal implementation of streaming/DevOps/IaC required",
+      "points": -2,
+      "condition": "Leader must personally write production streaming code, implement IaC, or do DevOps"
+    },
+    {
+      "name": "Personal ML model building required",
+      "points": -2,
+      "condition": "Leader must personally build, train, or tune ML models"
+    },
+    {
+      "name": "Dashboard building as ongoing Director+ responsibility",
+      "points": -2,
+      "condition": "Building dashboards permanently expected at Director+ level"
+    },
+    {
+      "name": "Setup for failure signals",
+      "points": -2,
+      "condition": "No exec sponsorship, tiny team for enterprise work, unclear reporting structure"
+    },
+    {
+      "name": "Non-preferred location, hybrid required",
+      "points": -1,
+      "condition": "Hybrid in non-preferred city"
+    },
+    {
+      "name": "Reports to CFO",
+      "points": -1,
+      "condition": "Reports to CFO instead of CTO/CIO/CEO/CDO"
+    },
+    {
+      "name": "Low-interest industry",
+      "points": -1,
+      "condition": "Healthcare, pharma, fintech, or insurance industry"
+    },
+    {
+      "name": "AI/ML is the central mandate",
+      "points": -1,
+      "condition": "GenAI/LLM is primary purpose of the role, not just a component"
+    },
+    {
+      "name": "Product Manager title with no team leadership",
+      "points": -1,
+      "condition": "PM title with no direct reports"
+    },
+    {
+      "name": "Comp ceiling below target base",
+      "points": -1,
+      "condition": "Maximum of stated range falls below target base salary"
+    },
+    {
+      "name": "Academic or higher education institution",
+      "points": -1,
+      "condition": "Lower comp, slower pace environment"
+    },
+    {
+      "name": "Governance mentioned but not central",
+      "points": -1,
+      "condition": "Governance in 1-2 bullets but analytics delivery is dominant"
+    }
+  ],
+  "boosts": [
+    {
+      "name": "Build from scratch opportunity",
+      "points": 1,
+      "condition": "Create, build, or establish a new data org or program"
+    },
+    {
+      "name": "Platform migration or transformation context",
+      "points": 1,
+      "condition": "Major platform modernization or migration initiative"
+    },
+    {
+      "name": "Relevant industry vertical",
+      "points": 1,
+      "condition": "Company is in marketplace, e-commerce, or retail"
+    },
+    {
+      "name": "Preferred geographic location",
+      "points": 1,
+      "condition": "Company HQ is in candidate's preferred metro area"
+    },
+    {
+      "name": "Remote option explicitly stated",
+      "points": 1,
+      "condition": "Remote or remote-eligible role"
+    },
+    {
+      "name": "Reports to technical executive",
+      "points": 1,
+      "condition": "Reports to CTO, CIO, CDO, or CEO"
+    },
+    {
+      "name": "Cross-functional partnership model",
+      "points": 1,
+      "condition": "Partnering with engineering and product as equals, shared ownership"
+    }
+  ],
+  "keywords": [
+    "data governance",
+    "data strategy",
+    "analytics leader",
+    "data platform",
+    "business intelligence",
+    "data engineering leader",
+    "VP data",
+    "director data",
+    "head of data",
+    "chief data officer",
+    "data catalog",
+    "data quality",
+    "compliance",
+    "self-service analytics"
+  ],
+  "title_include_pattern": "(?:VP|Vice President|Director|Sr\\.? Director|Senior Director|Head of|Chief Data).*(?:Data|Analytics|Governance|BI|Business Intelligence|Platform)",
+  "title_exclude_terms": [
+    "Data Scientist",
+    "Machine Learning Engineer",
+    "ML Engineer",
+    "Data Analyst",
+    "Product Manager",
+    "People Analytics",
+    "HR Analytics",
+    "Market Research",
+    "Consumer Insights"
+  ]
+}

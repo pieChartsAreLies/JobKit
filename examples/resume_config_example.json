@@ -1,0 +1,214 @@
+{
+  "contact": {
+    "name": "[Candidate Name]",
+    "location": "[City, State]",
+    "phone": "(555) 000-1234",
+    "email": "candidate@example.com",
+    "linkedin": "linkedin.com/in/candidate-name"
+  },
+  "education": {
+    "degree": "Bachelor of Arts in Economics / Political Science",
+    "school": "[University]",
+    "location": "[City, State]",
+    "honors": "Team Captain | 4x Dean's List | Academic All-American"
+  },
+  "tools_technologies": {
+    "Platforms": "Snowflake, AWS, dbt, Airflow, Docker",
+    "Analytics & BI": "Tableau, Sigma, Looker, Hex, ThoughtSpot",
+    "Governance & Quality": "Alation, Atlan, OneTrust, Monte Carlo, Anodot",
+    "Languages & Other": "SQL, Jira, Confluence, Git"
+  },
+  "company_descriptions": {
+    "company_b": {
+      "standard": "High-growth digital commerce platform and marketplace serving Xm+ customers annually.",
+      "ipo": "High-growth digital commerce platform and marketplace serving Xm+ customers annually, scaling toward IPO."
+    },
+    "company_a": {
+      "standard": "Fortune 500 e-commerce retailer ($XB+ revenue). Scaled through PE-backed growth and IPO."
+    }
+  },
+  "prior_experience": [
+    {
+      "company": "Company C (Acquired by Company D)",
+      "location": "[City, State]",
+      "title": "Manager, Business Intelligence",
+      "dates": "YYYY - YYYY",
+      "description": "Built and led a cross-functional team of 5, deployed clustered BI environment, and automated data mart creation processes reducing development time by 50% per project."
+    },
+    {
+      "company": "Company E",
+      "location": "[City, State]",
+      "title": "Manager, Business Intelligence",
+      "dates": "YYYY - YYYY",
+      "description": "Led BI reporting and analytics for national distribution operations, supporting sales performance, supply chain visibility, and regional operational reporting."
+    },
+    {
+      "company": "Company F",
+      "location": "[City, State]",
+      "title": "Senior BI Consultant",
+      "dates": "YYYY - YYYY"
+    },
+    {
+      "company": "Company G",
+      "location": "[City, State]",
+      "title": "BI Consultant",
+      "dates": "YYYY - YYYY"
+    }
+  ],
+  "roles": {
+    "company_b": {
+      "company": "Company B",
+      "location": "[City, State] (Remote)",
+      "title": "Director, Business Intelligence and Data Engineering",
+      "dates": "YYYY - Present",
+      "categories": {
+        "team_strategy": {
+          "label": "Team & Strategy",
+          "bullets": {
+            "bab_ts_1": "Recruited and developed a team of data engineers and analytics engineers, establishing sprint-based planning, career development frameworks, and a collaborative culture that improved delivery velocity and team retention",
+            "bab_ts_2": "Defined the data function's strategic roadmap by running two organization-wide surveys, identifying gaps in platform reliability and metric trust that informed investment priorities and accelerated stakeholder adoption",
+            "bab_ts_3": "Defined and executed the annual data strategy aligned to company objectives, prioritizing platform reliability, metric standardization, and stakeholder enablement, resulting in a 50% increase in monthly active data users across Finance, Marketing, and Product"
+          }
+        },
+        "kpi_measurement": {
+          "label": "KPI & Measurement",
+          "bullets": {
+            "bab_kpi_1": "Developed comprehensive metric tree framework defining 30 company-wide KPIs across 4-5 hierarchical levels, partnering with C-suite to resolve definitional disputes and establish the foundation for trusted executive reporting and financial forecasting",
+            "bab_kpi_2": "Led cross-functional initiative (Project [Internal Name]) standardizing budget planning and financial forecasting metrics across Finance, Supply Chain, Marketing, and Merchandising, facilitating consensus on core business definitions that improved forecast accuracy and alignment",
+            "bab_kpi_3": "Standardized KPI definitions across core business functions and implemented ROI checkpoints tied to development lifecycle, ensuring consistent measurement and reporting across product, operations, and finance teams"
+          }
+        },
+        "platform_cost": {
+          "label": "Platform & Cost",
+          "bullets": {
+            "bab_pc_1": "Designed and operated the modern data stack (Snowflake, dbt, Airflow) powering customer analytics, product adoption metrics, and financial reporting, enabling cross-functional teams to access trusted data for strategic decisions",
+            "bab_pc_2": "Delivered $150K annual cost savings (30% reduction) through platform optimization and cloud resource management while improving P95 query performance by 50%, freeing budget for new analytics investments",
+            "bab_pc_3": "Delivered $150K annual cost savings (30% reduction) through platform optimization while improving data accessibility and query performance 2x, demonstrating financial stewardship and ROI-focused investment decisions"
+          }
+        },
+        "self_service": {
+          "label": "Self-Service & Enablement",
+          "bullets": {
+            "bab_ss_1": "Increased monthly active data users by 50% through self-service analytics enablement and structured training programs, reducing dependency on the central data team and accelerating time-to-insight for business stakeholders",
+            "bab_ss_2": "Built self-service analytics capabilities and structured training programs that empowered team leaders to make data-informed decisions without dependency on the central analytics team, accelerating time-to-insight across the organization",
+            "bab_ss_3": "Ran two organization-wide surveys to identify gaps in data quality, accessibility, and trust, translating findings into a prioritized roadmap that improved stakeholder satisfaction and increased monthly active data users by 50%"
+          }
+        },
+        "governance": {
+          "label": "Governance & Compliance",
+          "bullets": {
+            "bab_gov_1": "Established data governance standards including automated data quality monitoring, documentation practices, and privacy compliance (CCPA), ensuring accuracy and consistency that built stakeholder trust in analytics outputs",
+            "bab_gov_2": "Established data governance standards including automated data quality monitoring, documentation practices, and compliance controls (CCPA), ensuring accuracy and consistency that built trust in analytics outputs across 200+ business users"
+          }
+        }
+      }
+    },
+    "company_a_platform": {
+      "company": "Company A",
+      "location": "[City, State]",
+      "title": "Director, Data Engineering and Analytic Platforms",
+      "dates": "YYYY - YYYY",
+      "parent_role": true,
+      "categories": {
+        "data_quality": {
+          "label": "Data Quality & Audit",
+          "bullets": {
+            "cp_dq_1": "Led company-wide instrumentation audit across 45 product and engineering teams, uncovering critical data quality failures that were degrading ML models and executive reporting, driving consensus to reprioritize the annual product roadmap around data foundations",
+            "cp_dq_2": "Led company-wide data audit across 45 product and engineering teams, translating findings into executive-ready recommendations that drove reprioritization of the annual product roadmap to address critical data infrastructure gaps",
+            "cp_dq_3": "Led company-wide data audit across 45 teams, conducting deep-dive analyses to identify root causes of performance gaps and data inconsistencies, then driving consensus across Product, Engineering, and Analytics leadership to reprioritize the organizational roadmap around data quality foundations"
+          }
+        },
+        "frameworks": {
+          "label": "Frameworks & Observability",
+          "bullets": {
+            "cp_fw_1": "Built analytics regression testing framework integrated into development CI/CD processes, establishing data quality as a core engineering KPI that reduced data incidents and restored trust in product analytics",
+            "cp_fw_2": "Built analytics regression testing framework and data observability practices, establishing data quality as a core operational KPI tracked in monthly executive reviews, reducing data incidents and improving confidence in operational reporting",
+            "cp_fw_3": "Built analytics regression testing framework and integrated data quality KPIs into monthly executive reviews, establishing measurement standards that reduced data incidents and improved confidence in operational reporting",
+            "cp_fw_4": "Deployed data observability platform with standardized controls, extending monitoring capabilities to cross-functional teams and improving incident detection time, enabling faster response to data quality issues"
+          }
+        },
+        "ml_partnership": {
+          "label": "ML/Data Science Partnership",
+          "bullets": {
+            "cp_ml_1": "Partnered with data science teams to ensure platform reliability and data availability for ML recommendation engines and customer segmentation models, enabling more accurate personalization that improved customer engagement"
+          }
+        }
+      }
+    },
+    "company_a_bi": {
+      "company": "Company A",
+      "location": "[City, State]",
+      "title": "Director, BI and Data Governance (promoted from Associate Director)",
+      "dates": "YYYY - YYYY",
+      "parent_role": true,
+      "overall_dates": "YYYY - YYYY",
+      "categories": {
+        "team_building": {
+          "label": "Team Building",
+          "bullets": {
+            "cb_tb_1": "Recruited and scaled team from solo contributor to 30-person organization spanning data engineering, analytics, and governance, developing career frameworks and mentorship programs that supported high retention through rapid growth",
+            "cb_tb_2": "Founded analytics function and grew it to a 30-person organization spanning Analytics Engineering, BI, and Data Governance, establishing career frameworks and mentorship programs that built a high-performing team through rapid organizational growth",
+            "cb_tb_3": "Founded and scaled the analytics function to 30 people, recruiting and developing data engineers, BI developers, and governance specialists while establishing career frameworks and performance management practices that supported retention through rapid growth"
+          }
+        },
+        "data_strategy": {
+          "label": "Data Strategy & Platform",
+          "bullets": {
+            "cb_ds_1": "Defined enterprise data strategy unifying 30+ disparate data sources into a cohesive platform, creating the single source of truth that enabled executive decision-making across customer analytics, operations, and financial reporting",
+            "cb_ds_2": "Defined enterprise data strategy that unified 30+ disparate data sources into a cohesive analytics platform, creating a single source of truth for customer analytics, operational metrics, and financial reporting that enabled executive decision-making",
+            "cb_ds_3": "Designed unified analytics framework integrating 30+ disparate data sources into a single source of truth, providing consistent visibility into customer metrics, operational performance, and financial KPIs that eliminated conflicting reports and enabled aligned decision-making"
+          }
+        },
+        "self_service_bi": {
+          "label": "Self-Service BI",
+          "bullets": {
+            "cb_ss_1": "Scaled BI adoption from 100 to 3,500+ users by architecting a SOX-compliant environment and building a Center of Excellence, transforming analytics into a self-service function that reduced ad-hoc reporting requests by 60%",
+            "cb_ss_2": "Scaled self-service BI from 100 to 3,500+ users by building a SOX-compliant analytics environment, democratizing access to dashboards and KPIs across headquarters, 15+ fulfillment centers, and distributed operations, reducing ad-hoc requests by 60%",
+            "cb_ss_3": "Scaled self-service BI platform from 100 to 3,500+ users with SOX-compliant governance controls, role-based access, and structured enablement programs, reducing ad-hoc reporting requests by 60% and empowering leaders to access their own data"
+          }
+        },
+        "data_catalog": {
+          "label": "Data Catalog & Governance",
+          "bullets": {
+            "cb_dc_1": "Implemented enterprise data catalog and launched a data stewardship program, driving metadata management and cross-functional alignment that improved data discoverability and reduced duplicated reporting efforts",
+            "cb_dc_2": "Implemented enterprise data catalog as central communication layer, integrating data quality alerts with targeted notifications based on stewardship and usage, reducing information overload and improving issue resolution across teams"
+          }
+        },
+        "revenue_vendor": {
+          "label": "Revenue / Vendor Analytics",
+          "bullets": {
+            "cb_rv_1": "Designed and launched vendor-facing analytics product with embedded data access controls, generating $10M in annual recurring revenue and establishing the data team as a direct revenue driver for the business",
+            "cb_rv_2": "Designed and launched vendor analytics product generating $10M in annual recurring revenue by providing external partners near real-time performance insights with embedded data security controls, turning the data team into a profit center"
+          }
+        },
+        "compliance": {
+          "label": "Compliance & Privacy",
+          "bullets": {
+            "cb_cp_1": "Led data governance buildout including PII management (97% reduction in errant exposure), privacy program implementation (CCPA/GDPR), and SOX-compliant architecture, enabling the company to meet regulatory requirements through IPO",
+            "cb_cp_2": "Led enterprise data governance buildout: implemented data catalog, PII management program (97% reduction in exposure), privacy compliance (CCPA/GDPR), and SOX-compliant data architecture that ensured IPO readiness",
+            "cb_cp_3": "Built enterprise data governance program: PII management (97% reduction in exposure), privacy compliance (CCPA/GDPR), SOX-compliant architecture, and formal access review frameworks that enabled audit readiness through IPO"
+          }
+        },
+        "budget": {
+          "label": "Budget & Financial Stewardship",
+          "bullets": {
+            "cb_bud_1": "Managed $3M+ annual budget across data platform investments (Snowflake, Tableau, governance tools), owning vendor relationships, financial planning, and ROI measurement to ensure investments aligned with business priorities"
+          }
+        },
+        "change_management": {
+          "label": "Change Management & Culture",
+          "bullets": {
+            "cb_cm_1": "Drove organizational change management through annual Data Conference (4 days, 75+ sessions, 200+ training hours) and data literacy programs, building a data-driven culture that accelerated analytics adoption across distributed teams",
+            "cb_cm_2": "Led change management during organizational transitions, establishing annual Data Conference (4 days, 75+ sessions, 200+ training hours), data literacy programs, and cross-functional enablement initiatives that built buy-in and analytics adoption across distributed teams"
+          }
+        },
+        "kpi_standardization": {
+          "label": "KPI Standardization",
+          "bullets": {
+            "cb_kpi_1": "Standardized KPI definitions across core business functions and implemented ROI checkpoints tied to development lifecycle, ensuring consistent measurement and reporting across product, operations, and finance teams"
+          }
+        }
+      }
+    }
+  }
+}
