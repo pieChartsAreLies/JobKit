@@ -38,23 +38,35 @@ def run_wizard(cfg: Config):
     # Step 2: Ideal Jobs
     guidance("Step 2: Ideal Job Calibration",
         "These reference postings teach the AI what a good match looks like for you. "
-        "Pick 2-3 roles where you'd genuinely be excited and qualified. "
-        "The AI will learn your sweet spot from these examples, including seniority, "
-        "industry fit, and responsibility scope.")
+        "Pick 2 roles where you'd genuinely be excited and qualified. "
+        "Copy the full job description from LinkedIn, Indeed, or wherever you found it. "
+        "The AI will learn your sweet spot from these examples.")
 
     ideal_path = cfg.profile_dir / "ideal_jobs.md"
     if ideal_path.exists() and ideal_path.stat().st_size > 50:
         console.print(f"[green]Found existing ideal jobs ({ideal_path.stat().st_size:,} bytes).[/green]")
         if not Confirm.ask("Use existing ideal jobs?", default=True):
-            ideal_text = collect_paste("Paste 2-3 ideal job descriptions here (separate them with a blank line):")
-            if not ideal_text:
-                raise typer.Abort()
-            ideal_path.write_text(ideal_text)
-    else:
-        ideal_text = collect_paste("Paste 2-3 ideal job descriptions here (separate them with a blank line):")
-        if not ideal_text:
+            ideal_path.unlink()
+
+    if not ideal_path.exists() or ideal_path.stat().st_size < 50:
+        console.print("\n[bold]Job description 1 of 2[/bold]")
+        job1 = collect_paste("Paste the first job description (copy the whole thing from LinkedIn, spaces are fine):")
+        if not job1:
             raise typer.Abort()
-        ideal_path.write_text(ideal_text)
+
+        console.print("\n[bold]Job description 2 of 2[/bold]")
+        job2 = collect_paste("Paste the second job description:")
+        if not job2:
+            raise typer.Abort()
+
+        console.print("\nWant to add a third? This is optional but helps calibration.")
+        if Confirm.ask("Add a third job description?", default=False):
+            job3 = collect_paste("Paste the third job description:")
+            combined = f"## Job 1\n\n{job1}\n\n## Job 2\n\n{job2}\n\n## Job 3\n\n{job3}"
+        else:
+            combined = f"## Job 1\n\n{job1}\n\n## Job 2\n\n{job2}"
+
+        ideal_path.write_text(combined)
 
     # Step 3: Preferences
     guidance("Step 3: Preferences",
@@ -127,14 +139,51 @@ def run_wizard(cfg: Config):
                       f"{provider_name.title()} for processing. Their free tier may use API data "
                       f"for model training. For maximum privacy, use Ollama (local processing).")
 
-    console.print("\nValidating connection...", style="bold")
-    llm = get_provider(provider_name, api_key=api_key, **llm_options)
-    if llm.validate_connection():
-        console.print("[green]Connection successful![/green]")
-    else:
-        console.print("[red]Connection failed. Check your API key or Ollama setup.[/red]")
-        if not Confirm.ask("Continue anyway?"):
-            raise typer.Abort()
+    while True:
+        console.print("\nValidating connection...", style="bold")
+        llm = get_provider(provider_name, api_key=api_key, **llm_options)
+        if llm.validate_connection():
+            console.print("[green]Connection successful![/green]")
+            break
+        else:
+            console.print("[red]Connection failed.[/red]")
+            retry_choice = Prompt.ask(
+                "What would you like to do?",
+                choices=["retry", "change", "skip"],
+                default="retry"
+            )
+            if retry_choice == "retry":
+                if provider_name == "ollama":
+                    console.print("[dim]Make sure Ollama is running (ollama serve) and the model is pulled.[/dim]")
+                    host = Prompt.ask("Ollama host", default=llm_options.get("host", "http://localhost:11434"))
+                    model = Prompt.ask("Model name", default=llm_options.get("model", "gemma2"))
+                    llm_options = {"host": host, "model": model}
+                else:
+                    console.print("[dim]Double-check your API key and try again.[/dim]")
+                    api_key = Prompt.ask("Paste your API key")
+                continue
+            elif retry_choice == "change":
+                console.print("\n  [green]1. Gemini (recommended, free)[/green]")
+                console.print("  2. Ollama (local, private)")
+                console.print("  3. OpenAI")
+                console.print("  4. Anthropic")
+                choice = Prompt.ask("Choose provider", choices=["1", "2", "3", "4"], default="1")
+                provider_name = {"1": "gemini", "2": "ollama", "3": "openai", "4": "anthropic"}[choice]
+                api_key = ""
+                llm_options = {}
+                if provider_name == "gemini":
+                    console.print("\nGet a free API key at: [link]https://aistudio.google.com/apikey[/link]")
+                    api_key = Prompt.ask("Paste your Gemini API key")
+                elif provider_name == "ollama":
+                    host = Prompt.ask("Ollama host", default="http://localhost:11434")
+                    model = Prompt.ask("Model name", default="gemma2")
+                    llm_options = {"host": host, "model": model}
+                else:
+                    api_key = Prompt.ask(f"Paste your {provider_name.title()} API key")
+                continue
+            else:
+                console.print("[yellow]Skipping validation. You can fix this later in config.[/yellow]")
+                break
 
     # Step 5: Generate Rubric
     guidance("Step 5: Building Your Scoring Rubric",
