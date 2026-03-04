@@ -222,7 +222,8 @@ def run_wizard(cfg: Config):
     })
 
     console.print("\n[bold green]Setup complete![/bold green]")
-    console.print("\nNext steps:")
-    console.print("  jobkit run          - scan job boards now")
-    console.print("  jobkit schedule     - set up automatic daily scans")
-    console.print("  jobkit status       - check pipeline stats")
+    console.print("\nNext steps (copy and paste these into your terminal):")
+    console.print("  docker run -it -v ~/jobkit-data:/data jobkit run       [dim]# scan job boards now[/dim]")
+    console.print("  docker run -it -v ~/jobkit-data:/data jobkit status    [dim]# check pipeline stats[/dim]")
+    console.print("  docker run -it -v ~/jobkit-data:/data jobkit resume 'Company Name'  [dim]# generate resume[/dim]")
+    console.print("\n[dim]Tip: Run setup.sh from the jobkit folder to install a 'jobkit' shortcut command.[/dim]")
