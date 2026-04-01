@@ -51,6 +51,8 @@ def _mock_httpx_client(mock_httpx, mock_response):
     mock_httpx.Client.return_value.__enter__ = MagicMock(return_value=mock_client)
     mock_httpx.Client.return_value.__exit__ = MagicMock(return_value=False)
     mock_httpx.Timeout = httpx.Timeout
+    mock_httpx.HTTPError = httpx.HTTPError
+    mock_httpx.TimeoutException = httpx.TimeoutException
     mock_client.get.return_value = mock_response
     return mock_client
 
