@@ -15,6 +15,7 @@ def run_pipeline(cfg: Config) -> int:
     from src.pipeline.scraper import scrape_jobs
     from src.pipeline.dedup import JobDB
     from src.pipeline.filter import matches_title_filter
+    from src.pipeline.enricher import enrich_descriptions
     from src.pipeline.scorer import score_job
     from src.pipeline.queue import RateLimitedQueue
     from src.output.markdown import render_company_note, company_note_filename
@@ -48,6 +49,14 @@ def run_pipeline(cfg: Config) -> int:
             db.log_run(len(all_jobs), len(new_jobs), 0)
             return 0
 
+        enrich_result = enrich_descriptions(filtered, proxy=prefs.proxy)
+        if enrich_result.enriched or enrich_result.failed:
+            console.print(
+                f"  Enriched {enrich_result.enriched}/{enrich_result.enriched + enrich_result.failed} "
+                f"Indeed jobs with missing descriptions"
+                + (f" ({enrich_result.failed} failed)" if enrich_result.failed else ""),
+            )
+
         console.print(f"Scoring {len(filtered)} jobs...", style="bold")
         queue = RateLimitedQueue(requests_per_minute=rpm)
 
@@ -65,8 +74,12 @@ def run_pipeline(cfg: Config) -> int:
             if scored.score >= score_threshold:
                 note = render_company_note(job, scored)
                 filename = company_note_filename(job.company, job.title)
-                (cfg.companies_dir / filename).write_text(note)
-                scored_count += 1
+                dest = cfg.companies_dir / filename
+                if dest.exists():
+                    console.print(f"  Skipping [cyan]{filename}[/] (note already exists)", style="yellow")
+                else:
+                    dest.write_text(note)
+                    scored_count += 1
 
         db.log_run(len(all_jobs), len(new_jobs), scored_count)
 
